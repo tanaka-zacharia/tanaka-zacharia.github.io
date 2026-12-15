@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Tanaka Zacharia · GIS Portfolio</title>
+<meta name="description" content="GIS portfolio of Tanaka L. Zacharia: spatial analysis, remote sensing, GeoAI, LiDAR and web GIS dashboards. M.Sc. GIS &amp; Cartography, University at Albany.">
+<meta property="og:title" content="Tanaka Zacharia · GIS Portfolio">
+<meta property="og:description" content="GIS portfolio of Tanaka L. Zacharia: spatial analysis, remote sensing, GeoAI, LiDAR and web GIS dashboards. M.Sc. GIS &amp; Cartography, University at Albany.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tanaka-zacharia.github.io/">
+<meta property="og:image" content="https://tanaka-zacharia.github.io/img/geoai-dekalb-change.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a light web-map workspace (ArcGIS Online style). Light-gray canvas with a faint graticule, a sticky layer bar with legend swatches and a live coordinate readout, sections as map layers, white rounded panels. Single light theme by design. */
+:root{
+  --paper:#F4F5F7; --sheet:#FFFFFF; --ink:#1F2733; --muted:#5B6675; --line:#DDE2E8; --accent:#0079C1; --accent-soft:#E3F0FA; --amber:#D83020; --amber-soft:#FCE7E4; --grid:rgba(0,121,193,.05); --contour:rgba(0,121,193,.12); --glow:0 0 0 1px rgba(0,121,193,.3),0 8px 22px rgba(31,39,51,.08);
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--f-body);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-stretch:85%;line-height:1.1;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.mono{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.02em}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+nav.top .brand{font-family:var(--f-display);font-weight:700;font-stretch:80%;font-size:1.05rem;text-decoration:none;color:var(--ink)}
+nav.top ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav.top ul a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav.top ul a:hover{color:var(--ink)}
+@media (max-width:640px){nav.top ul{display:none}}
+
+/* hero */
+header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+header.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+header.hero .wrap{position:relative;padding-block:72px 56px;display:grid;gap:28px}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;font-stretch:75%;letter-spacing:-.01em;text-transform:uppercase}
+.hero .role{font-size:clamp(1.1rem,2.2vw,1.35rem);max-width:40ch;color:var(--ink)}
+.hero .coords{display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--muted)}
+.hero .coords span b{color:var(--accent);font-weight:500}
+.hero .contact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:500 .9rem var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:8px 14px;border-radius:4px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.copy-note{color:var(--muted);font-size:.85rem}
+.hero .status{color:var(--muted)}
+.impact{list-style:none;margin:8px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.impact li{display:grid;gap:2px}
+.impact b{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:2rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.impact span{font-size:.85rem;color:var(--muted);line-height:1.35}
+@media (max-width:640px){.impact{grid-template-columns:1fr 1fr}}
+
+/* sections */
+section{padding-block:64px;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;gap:8px;margin-bottom:36px;max-width:62ch}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700}
+.sec-head p{color:var(--muted)}
+
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
+.about .story{display:grid;gap:16px;font-size:1.05rem;max-width:62ch}
+.about .story strong{font-weight:600}
+.glance{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:20px;display:grid;gap:14px}
+.glance h3{font-size:1.1rem;font-weight:700}
+.glance ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.glance li{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
+.glance li:first-child{border-top:0;padding-top:0}
+.glance a{font-weight:600;text-decoration:none}
+.glance a:hover{text-decoration:underline}
+.glance span{font-size:.9rem;color:var(--muted);line-height:1.45}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:28px}}
+
+/* skills band */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px}
+.skills div{display:grid;gap:6px;align-content:start}
+.skills h3{font-size:1.05rem;font-weight:700}
+.skills p{color:var(--muted);font-size:.95rem}
+
+/* case studies */
+.case{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding-block:44px;border-top:1px solid var(--line)}
+.case:first-of-type{border-top:0;padding-top:0}
+.case .text{display:grid;gap:16px;align-content:start}
+.case h3{font-size:clamp(1.5rem,3vw,2rem);font-weight:700}
+.case .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)}
+.case .lede{font-size:1.05rem}
+.case dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:.95rem}
+.case dt{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding-top:3px}
+.case dd{margin:0;min-width:0}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:1px solid var(--line);background:var(--sheet);padding:10px;border-radius:4px}
+.figures .stat{display:grid;gap:2px}
+.figures .stat b{font-family:var(--f-display);font-stretch:80%;font-size:1.6rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.figures .stat span{font-size:.78rem;color:var(--muted);line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.tags li{font-family:var(--f-mono);font-size:.72rem;padding:3px 8px;border-radius:3px;background:var(--accent-soft);color:var(--ink)}
+.plates{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.plates figure{margin:0;display:grid;gap:6px}
+.plates figure.wide{grid-column:1/-1}
+.plates button{all:unset;cursor:zoom-in;display:block;border:1px solid var(--line);background:var(--sheet);border-radius:3px;overflow:hidden}
+.plates button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.plates img{display:block;width:100%;height:auto;max-width:100%}
+.plates figcaption{font-size:.8rem;color:var(--muted);line-height:1.4}
+@media (max-width:860px){.case{grid-template-columns:1fr;gap:24px}}
+@media (max-width:480px){.figures{grid-template-columns:1fr 1fr}.plates{grid-template-columns:1fr}}
+
+/* applied work */
+.applied{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.live{font-weight:500;font-size:.9rem;text-decoration:none;border-bottom:1px solid currentColor;justify-self:start}
+.live::after{content:" \2197"}
+.applied article{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:10px;align-content:start}
+.applied h3{font-size:1.2rem;font-weight:700}
+.applied p{font-size:.95rem;color:var(--muted)}
+@media (max-width:860px){.applied{grid-template-columns:1fr}}
+.note{margin-top:16px;color:var(--muted);font-size:.85rem}
+
+/* more work */
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.more article{border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:10px;align-content:start;background:var(--sheet)}
+.more h3{font-size:1.15rem;font-weight:700}
+.more p{font-size:.95rem}
+.more .muted{color:var(--muted)}
+.more article.span{grid-column:1/-1}
+dl.sar{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:.88rem}
+dl.sar dt{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding-top:2px}
+dl.sar dd{margin:0;min-width:0}
+@media (max-width:760px){.more{grid-template-columns:1fr}}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--f-mono);font-weight:500;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+tr.best td{color:var(--accent);font-weight:600}
+
+/* experience */
+.timeline{display:grid;gap:0;list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding-block:18px;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.timeline .when{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);padding-top:3px}
+.timeline h3{font-size:1.1rem;font-weight:700}
+.timeline .org{color:var(--muted);font-size:.92rem}
+.timeline p{margin-top:6px;font-size:.95rem}
+@media (max-width:600px){.timeline li{grid-template-columns:1fr;gap:4px}}
+.edu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.edu div{display:grid;gap:4px;align-content:start}
+.edu b{font-family:var(--f-display);font-stretch:85%;font-size:1.05rem}
+.edu span{color:var(--muted);font-size:.9rem}
+@media (max-width:760px){.edu{grid-template-columns:1fr}}
+.training{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:36px}
+.training article{border:1px solid var(--line);border-radius:4px;padding:18px;background:var(--sheet);display:grid;gap:10px;align-content:start}
+.training h3{font-size:1.05rem;font-weight:700}
+.training p{font-size:.92rem;color:var(--muted)}
+.cert-head{display:grid;gap:6px;margin-top:44px}
+.cert-head h3{font-size:1.4rem;font-weight:700}
+.cert-head p{color:var(--muted);font-size:.95rem}
+.badge{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--sheet)}
+.badge::before{content:"\2713";font-weight:700}
+.badge.plain{background:var(--accent-soft);color:var(--ink)}
+.badge.plain::before{content:none}
+.training .row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:start}
+button.cert{all:unset;cursor:zoom-in;display:grid;gap:4px;justify-items:center}
+button.cert img{display:block;width:150px;height:auto;border:1px solid var(--line);border-radius:3px;background:#fff}
+button.cert span{font-size:.75rem;color:var(--accent)}
+button.cert:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:480px){.training .row{grid-template-columns:1fr}button.cert{justify-items:start}}
+@media (max-width:760px){.training{grid-template-columns:1fr}}
+.certs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:20px 0 0}
+.certs li{border:1px solid var(--line);border-radius:3px;padding:6px 10px;font-size:.88rem;background:var(--sheet)}
+
+footer{padding-block:40px 56px;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh}
+dialog::backdrop{background:rgba(8,12,11,.86)}
+dialog img{display:block;max-width:100%;max-height:86vh;width:auto;height:auto;background:#fff}
+dialog p{color:#E4EBE8;font-size:.9rem;margin-top:8px}
+dialog .close{position:absolute;top:8px;right:8px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ===== GIS workspace theme ===== */
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:72px 72px;background-attachment:fixed}
+section{border-bottom:1px solid var(--line)}
+nav.top{background:color-mix(in srgb,var(--sheet) 90%,transparent)}
+nav.top .brand{display:flex;align-items:center;gap:10px;letter-spacing:.04em}
+nav.top .brand .pin{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),0 0 12px var(--accent)}
+nav.top .layers{display:flex;align-items:center;gap:18px}
+nav.top .layers-label{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+nav.top ul a{display:inline-flex;align-items:center;gap:7px}
+nav.top ul a::before{content:"";width:9px;height:9px;border:1.5px solid var(--accent);border-radius:2px;background:var(--accent-soft)}
+nav.top ul a:hover::before{background:var(--accent)}
+.xy{color:var(--accent);font-size:.75rem;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:19ch;text-align:right}
+@media (max-width:1000px){.xy,nav.top .layers-label{display:none}}
+.sec-head .label{display:inline-flex;align-items:center;gap:8px;color:var(--accent)}
+.sec-head .label::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.hero h1{text-shadow:0 0 40px color-mix(in srgb,var(--accent) 22%,transparent)}
+.hero .label{color:var(--accent)}
+.hud{position:absolute;top:28px;right:max(16px,env(safe-area-inset-right,0px));display:grid;justify-items:end;gap:10px;color:var(--muted);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;pointer-events:none}
+.hud svg{display:block}
+.scalebar{display:grid;gap:4px;justify-items:stretch;width:150px}
+.scalebar i{display:block;height:6px;border:1px solid var(--muted);background:linear-gradient(90deg,var(--muted) 0 25%,transparent 25% 50%,var(--muted) 50% 75%,transparent 75%)}
+.scalebar span{display:flex;justify-content:space-between}
+@media (max-width:760px){.hud{display:none}}
+.impact li{border-left:2px solid var(--accent);padding-left:12px}
+.applied article,.more article,.training article,.glance,.figures{position:relative;border-radius:2px;transition:box-shadow .2s ease,border-color .2s ease}
+.applied article::before,.more article::before,.training article::before,.glance::before,.figures::before,
+.applied article::after,.more article::after,.training article::after,.glance::after,.figures::after{content:"";position:absolute;width:12px;height:12px;border:0 solid var(--accent);pointer-events:none}
+.applied article::before,.more article::before,.training article::before,.glance::before,.figures::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.applied article::after,.more article::after,.training article::after,.glance::after,.figures::after{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+.applied article:hover,.more article:hover,.training article:hover{box-shadow:var(--glow);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.tags li{border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));background:var(--accent-soft)}
+.live{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--amber);border-bottom:1px solid var(--amber);color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:4px 12px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.03em}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 var(--amber);animation:ping 2.4s ease-out infinite}
+.live:hover{background:var(--amber);color:var(--paper)}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--amber) 70%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+.plates button{border-radius:2px}
+.plates button:hover{box-shadow:var(--glow)}
+.case{border-top-color:var(--line)}
+.badge{background:var(--accent);color:var(--paper)}
+.btn{border-radius:2px;background:var(--sheet)}
+.btn.primary{color:var(--paper);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.timeline .when{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+
+/* light web-map refinements */
+.hero h1{text-shadow:none}
+.sec-head .label::before,nav.top .brand .pin{box-shadow:none}
+nav.top .brand .pin{box-shadow:0 0 0 4px var(--accent-soft)}
+.applied article::before,.more article::before,.training article::before,.glance::before,.figures::before,.applied article::after,.more article::after,.training article::after,.glance::after,.figures::after{display:none}
+.applied article,.more article,.training article,.glance{border-radius:8px;box-shadow:0 1px 3px rgba(31,39,51,.08)}
+.figures{border-radius:8px}
+.btn{border-radius:4px}
+.btn.primary{box-shadow:none}
+.plates button{border-radius:4px}
+</style>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="pin" aria-hidden="true"></span>TANAKA L. ZACHARIA</a>
+    <div class="layers">
+    <span class="layers-label">Layers</span>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#applied">At SUNY</a></li>
+      <li><a href="#work">Case studies</a></li>
+      <li><a href="#more">More work</a></li>
+      <li><a href="#experience">Experience</a></li>
+    </ul>
+    </div>
+    <span class="xy mono" id="xy" aria-hidden="true">42.6526°N 73.7562°W</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="contours" aria-hidden="true"></canvas>
+  <div class="hud" aria-hidden="true">
+    <svg width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 L24 30 L14 24 L4 30 Z" fill="var(--accent)" fill-opacity=".85"/><path d="M14 2 L14 24 L4 30 Z" fill="var(--paper)" fill-opacity=".6"/><text x="14" y="39" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="IBM Plex Mono, monospace">N</text></svg>
+    <div class="scalebar"><i></i><span><b>0</b><b>1</b><b>2 km</b></span></div>
+    <span>WGS 84 · EPSG:4326</span>
+  </div>
+  <div class="wrap">
+    <span class="label">GIS Specialist · Spatial analysis, remote sensing &amp; web GIS</span>
+    <h1>Tanaka L.<br>Zacharia</h1>
+    <p class="role">I turn field data, imagery and statistics into maps, models and live dashboards people use, from mine siting plans and urban change in Zimbabwe to emergency planning and campus operations across SUNY's 64 campuses.</p>
+    <div class="coords mono">
+      <span><b>42.65°N 73.76°W</b> Albany, NY · GIS &amp; Emergency Management Intern, SUNY · M.Sc. GIS &amp; Cartography, UAlbany (May 2027)</span>
+      <span><b>17.83°S 31.05°E</b> Harare · 5 years consulting in Zimbabwe</span>
+    </div>
+    <div class="contact">
+      <a class="btn primary" href="#applied">See my work</a>
+      <a class="btn" href="https://www.linkedin.com/in/tanaka-zacharia-780b23162" target="_blank" rel="noopener">LinkedIn</a>
+      <button class="btn" id="copyEmail" type="button">Copy email</button>
+      <span class="copy-note mono" id="email">tanakazachariah@gmail.com</span>
+      <span class="copy-note mono">· tzacharia@albany.edu</span>
+    </div>
+    <ul class="impact" aria-label="At a glance">
+      <li><b>6</b><span>live public maps, apps and dashboards</span></li>
+      <li><b>64</b><span>SUNY campuses served</span></li>
+      <li><b>26+</b><span>environmental impact assessments mapped</span></li>
+      <li><b>6 yrs</b><span>GIS since 2020, Zimbabwe to New York</span></li>
+    </ul>
+  </div>
+</header>
+
+<section id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">About</span>
+      <h2 id="about-h">A GIS specialist, from field survey to live web map</h2>
+    </div>
+    <div class="about">
+      <div class="story">
+        <p>I'm a <strong>GIS specialist with six years of experience</strong> across environmental consulting, mining and mineral exploration, urban and land cover change, public safety and emergency management. I take a project the whole way: field GPS and data collection, geodatabase design, spatial statistics and remote sensing, then the finished map, web app or dashboard people actually use.</p>
+        <p>I started in Zimbabwe in 2020. There I coauthored <strong>26+ environmental and social impact assessments</strong>, drew siting of works plans for mines and quarries, mapped gold prospectivity and groundwater potential, and introduced GIS at Primechart Environmental Consultancy.</p>
+        <p>Since December 2025 I've been the <strong>GIS &amp; Emergency Management Intern at SUNY System Administration</strong>, mapping for all 64 campuses: hazard and loss modeling, nuclear planning zones and emergency power readiness, but also campus parking, a 3D campus scene and compliance tracking. Six of those apps are live and public. Alongside that I'm completing an <strong>M.Sc. in GIS &amp; Cartography at the University at Albany</strong> (May 2027).</p>
+        <p>My toolkit spans <strong>cartography and web GIS</strong> (ArcGIS Pro, QGIS, ArcGIS Online, Dashboards, Experience Builder, Survey123), <strong>spatial statistics</strong> (hot spot and cluster analysis, OLS and GWR, kriging), <strong>remote sensing</strong> (Landsat time series, LiDAR, Sentinel-1 SAR) and <strong>code and GeoAI</strong> (Python, R, PyTorch).</p>
+      </div>
+      <aside class="glance" aria-label="Projects at a glance">
+        <h3>Projects at a glance</h3>
+        <ol>
+          <li><a href="#applied">At SUNY · 9 projects</a><span>Emergency power readiness, nuclear planning zones, security assessment, parking, Delhi 3D campus, climate hazards, plan compliance audit, Hazus loss modeling, intranet page</span></li>
+          <li><a href="#work">Case studies · 5 projects</a><span>Flood zone population change (Upper Hudson Valley), urban vegetation loss (Harare), parks and crime (Albany), carjacking hot spots (Chicago), gold grade kriging (Zimbabwe)</span></li>
+          <li><a href="#more">More work · 10 projects</a><span>AI data center land footprint, deep learning, SAR oil spill exercise, LiDAR forest structure, LiDAR point clouds, Albany crime in ArcGIS Pro, NYC COVID-19 GWR, St. Louis homicides, ESIAs and siting plans, mineral prospectivity</span></li>
+          <li><a href="#experience">Experience &amp; training</a><span>Four roles since 2020 in the US and Zimbabwe; four certificates (three Esri MOOCs and NOAA Introduction to Lidar) and two Esri Python seminars</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="skills-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Toolkit</span>
+      <h2 id="skills-h">What I work with</h2>
+    </div>
+    <div class="skills">
+      <div><h3>Emergency management GIS</h3><p>FEMA Hazus loss modeling, nuclear planning zones, critical infrastructure readiness, ArcGIS Dashboards, Experience Builder, Survey123.</p></div>
+      <div><h3>Spatial statistics</h3><p>Global and Local Moran's I, kernel density, OLS and GWR, kriging and IDW with cross validation, areal interpolation.</p></div>
+      <div><h3>Remote sensing</h3><p>Landsat time series, LandTrendr, NDVI / NDBI / NDWI, classification, LiDAR point clouds and canopy models (FUSION), Sentinel-1 SAR.</p></div>
+      <div><h3>Web GIS &amp; field data</h3><p>ArcGIS Online, Instant Apps, web scenes, Survey123 (XLSForm), StoryMaps, GPS field mapping, COGO.</p></div>
+      <div><h3>Code &amp; GeoAI</h3><p>Python (ArcPy, GeoPandas, pandas, NumPy, PySAL, scikit-learn, PyTorch, Matplotlib, Seaborn, Plotly); deep learning (CNNs, Faster R-CNN, YOLOv8, RNN, LSTM, GRU, Transformers); R (sf, spdep, ggplot2, Leaflet); Google Earth Engine; SQL; HTML; Quarto; Jupyter; VS Code; conda; NVIDIA DGX.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="applied" aria-labelledby="applied-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">SUNY System Administration · Office of Emergency Management</span>
+      <h2 id="applied-h">Applied work across 64 campuses</h2>
+      <p>Operational GIS for emergency managers and leadership since December 2025, newest first.</p>
+    </div>
+    <div class="applied">
+      <article>
+        <span class="label">Emergency power · Nov 2026</span>
+        <h3>Emergency Power Readiness dashboard</h3>
+        <p>Turned a campus survey of emergency power generation into a readiness dashboard for SUNY campuses: generator counts and kW capacity, which buildings keep fully running in an outage, which residence halls lose heat, which campuses cannot feed residents, and the switch only fixes, new generators and capital priorities that close the gaps. Filters by campus, tier, readiness, fix needed and winter heat.</p>
+        <ul class="tags"><li>ArcGIS Dashboards</li><li>Survey data</li><li>Critical infrastructure</li></ul>
+        <a class="live" href="https://www.arcgis.com/apps/dashboards/c3c8b96917764f5aa929995111abef45" target="_blank" rel="noopener">Open the live dashboard</a>
+      </article>
+      <article>
+        <span class="label">Radiological planning · Nov 2026</span>
+        <h3>Nuclear Emergency Planning Zones</h3>
+        <p>Mapped the 10-mile plume exposure and 50-mile ingestion pathway zones for Nine Mile Point, James A. FitzPatrick and R.E. Ginna, with sector divided radii, SUNY campuses, routes, population and shelters. Published as an interactive Experience Builder app with campus lists for each zone.</p>
+        <ul class="tags"><li>ArcGIS Pro</li><li>Web maps</li><li>Experience Builder</li><li>Emergency planning</li></ul>
+        <a class="live" href="https://experience.arcgis.com/experience/b31a4a4fda1a4fb7a91aaec3fe202bd2/" target="_blank" rel="noopener">Open the live map</a>
+      </article>
+      <article>
+        <span class="label">Field data · Oct 2026</span>
+        <h3>Physical security assessment</h3>
+        <p>Turned a Excel checklist with a tab for each building type into a Survey123 questionnaire covering nine building categories, from administration to residence halls, built on industry security standards. Assessment teams record scores, photos and locations on site and results reach the office in real time.</p>
+        <ul class="tags"><li>Survey123</li><li>XLSForm</li></ul>
+      </article>
+      <article>
+        <span class="label">Campus operations · Sep 2026</span>
+        <h3>SUNY Parking Lots</h3>
+        <p>A public web map of parking across SUNY campuses statewide: parking lot polygons and parking points on a hosted feature service, published as an ArcGIS Instant App with address search.</p>
+        <ul class="tags"><li>ArcGIS Online</li><li>Instant Apps</li><li>Hosted feature layers</li></ul>
+        <a class="live" href="https://sunysystem.maps.arcgis.com/apps/instant/basic/index.html?appid=f2c7102248dc434894cf62d9959e64fa" target="_blank" rel="noopener">Open the live map</a>
+      </article>
+      <article>
+        <span class="label">3D · Aug 2026</span>
+        <h3>SUNY Delhi 3D campus map</h3>
+        <p>An interactive 3D scene of the Delhi campus with building footprints, roads and the campus boundary draped on imagery and terrain, published as an ArcGIS Instant 3D Viewer.</p>
+        <ul class="tags"><li>Web scenes</li><li>Instant Apps</li></ul>
+        <a class="live" href="https://sunysystem.maps.arcgis.com/apps/instant/3dviewer/index.html?appid=5c79428f41eb4539b623feb6d0b4afb1" target="_blank" rel="noopener">Open the 3D campus</a>
+      </article>
+      <article>
+        <span class="label">Hazard exposure · Aug 2026</span>
+        <h3>Climate Hazard Dashboard</h3>
+        <p>Flooding, climate hazard and infrastructure exposure for every SUNY campus in one ArcGIS Online dashboard, built on elevation, land cover and vegetation layers, with facility names cleaned and standardized.</p>
+        <ul class="tags"><li>ArcGIS Dashboards</li><li>Earth Engine</li></ul>
+        <a class="live" href="https://www.arcgis.com/apps/dashboards/765063cf05784621af5be23352fe1ce2" target="_blank" rel="noopener">Open the live dashboard</a>
+      </article>
+      <article>
+        <span class="label">Compliance · Jun 2026</span>
+        <h3>Emergency Response Plan audit</h3>
+        <p>A systemwide audit of state operated and community college plans: gap summaries, deficiency indicators and submission tracking, with ArcPy scripts that generate graduated maps and HTML popups. The 2025 State Colleges compliance dashboard shows each campus's status.</p>
+        <ul class="tags"><li>ArcPy</li><li>ArcGIS Dashboards</li></ul>
+        <a class="live" href="https://www.arcgis.com/apps/dashboards/548dc9d73a0a4c11a914f3b8299b9d40" target="_blank" rel="noopener">Open the 2025 compliance dashboard</a>
+      </article>
+      <article>
+        <span class="label">Hazard modeling</span>
+        <h3>Hurricane and flood loss modeling</h3>
+        <p>Modeled hurricane and flooding impacts for the Stony Brook, Old Westbury and Farmingdale State campuses on Long Island with FEMA Hazus 7.1, estimating building damage, displacement and infrastructure exposure.</p>
+        <ul class="tags"><li>FEMA Hazus 7.1</li><li>Loss estimation</li></ul>
+      </article>
+      <article>
+        <span class="label">Communication · ongoing since Dec 2025</span>
+        <h3>Emergency Management intranet page</h3>
+        <p>Created the Office of Emergency Management's page on SUNY Blue, the system's internal SharePoint site, and keep it monitored and current as the home for plans, resources and updates for campus emergency managers.</p>
+        <ul class="tags"><li>SharePoint</li><li>Content management</li></ul>
+      </article>
+    </div>
+    <p class="note">Linked maps and dashboards are publicly shared. The security questionnaire and the intranet page are internal to SUNY and are described rather than linked.</p>
+  </div>
+</section>
+
+<section id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Case studies</span>
+      <h2 id="work-h">Selected projects</h2>
+      <p>Each one starts with a question, then the data, the method and what it found.</p>
+    </div>
+
+    <article class="case">
+      <div class="text">
+        <div class="meta mono"><span>Upper Hudson Valley, NY</span><span>Data 2012–2022</span><span>M.Sc. capstone · Spring 2026 · sole author</span></div>
+        <h3>Who moved into the flood zones?</h3>
+        <p class="lede">I measured how population changed inside FEMA high risk flood zones across four counties, then tested whether the change clusters in space.</p>
+        <div class="figures">
+          <div class="stat"><b>+2,829</b><span>people in Albany County flood zones</span></div>
+          <div class="stat"><b>0.246</b><span>Global Moran's I (z = 22.09, p&nbsp;&lt;&nbsp;0.001)</span></div>
+          <div class="stat"><b>4</b><span>counties: Albany, Rensselaer, Columbia, Greene</span></div>
+        </div>
+        <dl>
+          <dt>Data</dt><dd>FEMA National Flood Hazard Layer (zones A, AE); ACS 2012 and 2022 tract population</dd>
+          <dt>Method</dt><dd>Area weighted interpolation into flood polygons, density change, Global and Local Moran's I (LISA)</dd>
+          <dt>Finding</dt><dd>Growth in flood zones concentrates in the Albany and Troy core, where high growth clusters together. Rural Columbia (−187) and Greene (−309) lost flood zone population.</dd>
+        </dl>
+        <ul class="tags"><li>ArcGIS Pro</li><li>GeoDa</li><li>Python</li><li>Spatial autocorrelation</li></ul>
+      </div>
+      <div class="plates">
+        <figure class="wide"><button type="button" data-full="img/hudson-flood-zones.jpg"><img src="img/hudson-flood-zones.jpg" alt="Map of FEMA high- and lower risk flood zones across Albany, Rensselaer, Columbia and Greene counties" loading="lazy"></button><figcaption>FEMA flood hazard zones across the four county study area.</figcaption></figure>
+        <figure><button type="button" data-full="img/hudson-county-density.jpg"><img src="img/hudson-county-density.jpg" alt="County choropleth of population density change inside flood zones, 2012–2022" loading="lazy"></button><figcaption>Density change in flood zones by county.</figcaption></figure>
+        <figure><button type="button" data-full="img/hudson-lisa.jpg"><img src="img/hudson-lisa.jpg" alt="LISA cluster map of tract level density change" loading="lazy"></button><figcaption>LISA clusters of tract level change.</figcaption></figure>
+        <figure class="wide"><button type="button" data-full="img/hudson-poster.jpg"><img src="img/hudson-poster.jpg" alt="Research poster: Spatial Patterns of Population Change within FEMA Flood Hazard Zones, Upper Hudson Valley, 2012–2022" loading="lazy"></button><figcaption>The full research poster. Click to read it.</figcaption></figure>
+        <figure class="wide"><button type="button" data-full="img/showcase-buyantuev.jpg"><img src="img/showcase-buyantuev.jpg" alt="Tanaka Zacharia and Prof. Alexander Buyantuev beside the research poster at the UAlbany Showcase" loading="lazy"></button><figcaption>Presenting the poster at the UAlbany Showcase, April 2026, with my advisor Prof. Alexander Buyantuev.</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="text">
+        <div class="meta mono"><span>Harare, Zimbabwe</span><span>Data 2015–2025</span><span>Remote Sensing II · Spring 2026 · sole author</span></div>
+        <h3>How much green did Harare's growth replace?</h3>
+        <p class="lede">I combined a Landsat disturbance time series with built up change to separate vegetation lost to urban expansion from other disturbance.</p>
+        <div class="figures">
+          <div class="stat"><b>4,074 ha</b><span>urban driven vegetation loss</span></div>
+          <div class="stat"><b>8.37%</b><span>of 48,674 ha total disturbance</span></div>
+          <div class="stat"><b>~96,000 ha</b><span>study area, Landsat path/row 170/072</span></div>
+        </div>
+        <dl>
+          <dt>Data</dt><dd>Landsat 8/9 Collection 2 surface reflectance; dry season composites, 2015–2025</dd>
+          <dt>Method</dt><dd>LandTrendr on annual NBR composites in Earth Engine; NDVI, NDBI and NDWI change in ArcGIS Pro; overlay of disturbance with built up gain</dd>
+          <dt>Finding</dt><dd>Urban driven loss concentrates on the southern periurban frontier toward Chitungwiza.</dd>
+        </dl>
+        <ul class="tags"><li>Google Earth Engine</li><li>LandTrendr</li><li>ArcGIS Pro</li><li>Change detection</li></ul>
+      </div>
+      <div class="plates">
+        <figure class="wide"><button type="button" data-full="img/harare-2015-2025.jpg"><img src="img/harare-2015-2025.jpg" alt="Landsat 8 images of Harare in 2015 and 2025 side by side" loading="lazy"></button><figcaption>Landsat 8 composites, 2015 and 2025.</figcaption></figure>
+        <figure><button type="button" data-full="img/harare-ndvi-change.jpg"><img src="img/harare-ndvi-change.jpg" alt="NDVI difference map of Harare" loading="lazy"></button><figcaption>NDVI change, 2015–2025.</figcaption></figure>
+        <figure><button type="button" data-full="img/harare-urban-loss.jpg"><img src="img/harare-urban-loss.jpg" alt="Map of urban driven vegetation loss in red over Harare" loading="lazy"></button><figcaption>Urban driven vegetation loss (red).</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="text">
+        <div class="meta mono"><span>Albany, NY</span><span>Data Feb to Apr 2020</span><span>Programming for Spatial Data Science (Python) · Fall 2025 · with Marvin Ndou &amp; Tanaka Kazonda</span></div>
+        <h3>Green space or crime space?</h3>
+        <p class="lede">Do Albany's parks attract crime, or does poverty explain it? We tested park access against neighborhood conditions for February to April 2020, when parks became essential public space early in the pandemic.</p>
+        <div class="figures">
+          <div class="stat"><b>706</b><span>police reported incidents, Feb to Apr 2020</span></div>
+          <div class="stat"><b>r = 0.65</b><span>poverty vs. crime rate, the strongest predictor</span></div>
+          <div class="stat"><b>r = 0.44</b><span>park count vs. crime: the "parks paradox"</span></div>
+        </div>
+        <dl>
+          <dt>Data</dt><dd>Albany Police incidents; ACS 2016–2020 tract data pulled through the Census API; county parks clipped to the city</dd>
+          <dt>Method</dt><dd>Park buffers (328, 984 and 1,640 ft), kernel density, Local Moran's I (k = 5 neighbors), correlation, OLS, then GWR with an adaptive bisquare kernel</dd>
+          <dt>Finding</dt><dd>Neighborhoods with more parks see more crime, because parks were placed in poorer neighborhoods, not because parks cause crime. Poverty dominates, and GWR shows its effect is strongest in south and southeast Albany (local coefficient 0.30 vs. 0.24 in the northwest).</dd>
+        </dl>
+        <ul class="tags"><li>Python</li><li>GeoPandas</li><li>Census API</li><li>ArcPy</li><li>GWR</li><li>Quarto</li></ul>
+      </div>
+      <div class="plates">
+        <figure class="wide"><button type="button" data-full="img/albany-buffers.jpg"><img src="img/albany-buffers.jpg" alt="Three maps of crime points inside park buffers at 328, 984 and 1,640 feet" loading="lazy"></button><figcaption>Crimes inside park buffers at 328, 984 and 1,640 ft.</figcaption></figure>
+        <figure><button type="button" data-full="img/albany-kde.jpg"><img src="img/albany-kde.jpg" alt="Kernel density map of crime hotspots in Albany" loading="lazy"></button><figcaption>Crime hotspot density.</figcaption></figure>
+        <figure><button type="button" data-full="img/albany-lisa-final.jpg"><img src="img/albany-lisa-final.jpg" alt="LISA cluster map of crime hotspots and coldspots by census tract" loading="lazy"></button><figcaption>LISA: hotspots southeast, coldspots west.</figcaption></figure>
+        <figure><button type="button" data-full="img/albany-gwr-final.jpg"><img src="img/albany-gwr-final.jpg" alt="Four GWR maps: local R squared, poverty coefficient, population density coefficient and residuals" loading="lazy"></button><figcaption>GWR: local fit, coefficients and residuals.</figcaption></figure>
+        <figure><button type="button" data-full="img/albany-corr.jpg"><img src="img/albany-corr.jpg" alt="Correlation matrix of crime rate, income, poverty, density and park variables" loading="lazy"></button><figcaption>Correlations: poverty and income lead.</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="text">
+        <div class="meta mono"><span>Chicago, IL</span><span>Data 2020</span><span>R · Quarto web book · Fall 2025</span></div>
+        <h3>Where do carjackings cluster?</h3>
+        <p class="lede">A fully reproducible R analysis of every reported carjacking in Chicago in 2020, published as a Quarto book with an interactive Leaflet heatmap.</p>
+        <div class="figures">
+          <div class="stat"><b>1,412</b><span>carjacking incidents</span></div>
+          <div class="stat"><b>0.451</b><span>Moran's I (z = 6.70) across 77 community areas</span></div>
+          <div class="stat"><b>R</b><span>sf, spdep, ggplot2, Leaflet</span></div>
+        </div>
+        <dl>
+          <dt>Method</dt><dd>Point density, community area aggregation, Global Moran's I with queen contiguity</dd>
+          <dt>Finding</dt><dd>Strong positive clustering, concentrated on the West Side and the South Side.</dd>
+        </dl>
+        <ul class="tags"><li>R</li><li>Quarto</li><li>Leaflet</li><li>Reproducible research</li></ul>
+      </div>
+      <div class="plates">
+        <figure class="wide"><button type="button" data-full="img/chicago-density.jpg"><img src="img/chicago-density.jpg" alt="Density map of carjackings in Chicago with incident points" loading="lazy"></button><figcaption>Carjacking density and incident locations, 2020.</figcaption></figure>
+      </div>
+    </article>
+    <article class="case">
+      <div class="text">
+        <div class="meta mono"><span>Mazowe district, Zimbabwe</span><span>2021–22</span><span>B.Sc. dissertation · University of Zimbabwe · sole author</span></div>
+        <h3>Where is the gold? Kriging a small scale mine</h3>
+        <p class="lede">Small scale miners in Zimbabwe often dig on hunches because drilling is too expensive. I tested whether interpolating grades from existing shafts could point them to the richest ground on a 20 ha claim.</p>
+        <div class="figures">
+          <div class="stat"><b>37</b><span>shaft samples located with handheld GPS</span></div>
+          <div class="stat"><b>2.61</b><span>ordinary kriging RMSE, the best of three methods (UK 2.63)</span></div>
+          <div class="stat"><b>8–12 g/t</b><span>two high grade zones identified</span></div>
+        </div>
+        <dl>
+          <dt>Data</dt><dd>Average recovery grade (g/t) and elevation at 37 existing shafts, Alpes 33 gold mine, Harare, Bindura and Shamva greenstone belt</dd>
+          <dt>Method</dt><dd>Variogram modelling (nugget, range, sill); ordinary kriging, universal kriging and IDW in ArcGIS; cross validation, prediction error maps and residual plots</dd>
+          <dt>Finding</dt><dd>Ordinary kriging beat universal kriging on all four validation statistics and IDW had the widest error spread. Predictions matched the mine's production records, which supports kriging as a cheap first step before digging.</dd>
+        </dl>
+        <ul class="tags"><li>Geostatistics</li><li>Kriging</li><li>IDW</li><li>Field GPS</li><li>ArcGIS</li></ul>
+      </div>
+      <div class="plates">
+        <figure><button type="button" data-full="img/gold-prediction.jpg"><img src="img/gold-prediction.jpg" alt="Gold grade prediction maps from ordinary kriging, universal kriging and IDW" loading="lazy"></button><figcaption>Predicted grades: OK, UK and IDW.</figcaption></figure>
+        <figure><button type="button" data-full="img/gold-locality.jpg"><img src="img/gold-locality.jpg" alt="Locality map of the mine in Mazowe district, Zimbabwe" loading="lazy"></button><figcaption>Study site in Mazowe district.</figcaption></figure>
+        <figure class="wide"><button type="button" data-full="img/gold-error.jpg"><img src="img/gold-error.jpg" alt="Standardized prediction error maps for ordinary and universal kriging" loading="lazy"></button><figcaption>Prediction error grows away from sampled shafts.</figcaption></figure>
+        <figure class="wide"><button type="button" data-full="img/gold-crossval.jpg"><img src="img/gold-crossval.jpg" alt="Cross validation scatter plots for universal and ordinary kriging" loading="lazy"></button><figcaption>Cross validation: predicted vs. measured and errors.</figcaption></figure>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="more" aria-labelledby="more-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">More work</span>
+      <h2 id="more-h">Statistics, GeoAI and imagery</h2>
+    </div>
+    <div class="more">
+      <article class="span">
+        <span class="label">GeoAI final project · UAlbany · Fall 2026 · sole author</span>
+        <h3>Mapping the land footprint of America's AI boom</h3>
+        <p>How much land, and what kind, did new AI data center campuses convert when they were built? I used pretrained GeoAI models on free before and after aerial imagery to measure it at two built campuses, Meta DeKalb, Illinois and Stargate Abilene, Texas, then applied the same land cover accounting to Project Double Reed, a proposed campus at the STAMP site in Genesee County, New York. New York's Executive Order 62 (July 2026) paused new hyperscale data centers while the state studies their impacts, so the question is live for the state.</p>
+        <div class="figures" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div class="stat"><b>326 ac</b><span>Meta DeKalb campus footprint, 97% former cropland</span></div>
+          <div class="stat"><b>267 ac</b><span>Stargate Abilene footprint, 92% former native shrubland</span></div>
+          <div class="stat"><b>0.97</b><span>recall at DeKalb: the model found almost the whole campus</span></div>
+          <div class="stat"><b>2.9×</b><span>model change area vs. campus in farmland (1.1× in rangeland)</span></div>
+        </div>
+        <div class="plates" style="grid-template-columns:2fr 1fr 1fr">
+          <figure><button type="button" data-full="img/geoai-dekalb-change.jpg"><img src="img/geoai-dekalb-change.jpg" alt="NAIP imagery of the Meta DeKalb campus in 2019 and 2023 with Segment Anything change outlines in orange and the traced campus boundary in white" loading="lazy"></button><figcaption>DeKalb, NAIP 2019 and 2023: SAM change (orange) covers the campus (white), plus crop fields and new buildings to the north.</figcaption></figure>
+          <figure><button type="button" data-full="img/geoai-dekalb-accuracy.jpg"><img src="img/geoai-dekalb-accuracy.jpg" alt="Error map for DeKalb showing campus found, false alarms outside the campus and missed campus area" loading="lazy"></button><figcaption>DeKalb accuracy: 314 ac found, 11 ac missed, 643 ac of false alarms in fields.</figcaption></figure>
+          <figure><button type="button" data-full="img/geoai-ny-baseline.jpg"><img src="img/geoai-ny-baseline.jpg" alt="NLCD land cover and NWI wetlands around a campus size zone at the STAMP site, Town of Alabama, New York" loading="lazy"></button><figcaption>New York: a 296 ac campus size zone at the STAMP site over NLCD land cover and NWI wetlands.</figcaption></figure>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Accuracy vs. traced boundary</th><th>Recall</th><th>Precision</th><th>F1</th><th>IoU</th></tr></thead>
+            <tbody>
+              <tr><td>Meta DeKalb, IL (2019 to 2023)</td><td>0.97</td><td>0.33</td><td>0.49</td><td>0.32</td></tr>
+              <tr><td>Stargate Abilene, TX (2020 to 2024)</td><td>0.64</td><td>0.58</td><td>0.60</td><td>0.43</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <dl class="sar">
+          <dt>Data</dt><dd>NAIP 0.3 to 1 m aerial imagery before and after construction from Microsoft Planetary Computer; NLCD land cover from the last release before construction; National Wetlands Inventory for New York; campus boundaries I traced in ArcGIS Pro</dd>
+          <dt>Models</dt><dd>Segment Anything (ViT-H) change detection through the GeoAI package on the UAlbany NVIDIA DGX, with the change confidence threshold tuned at DeKalb (145); a pretrained Mask R-CNN building extractor, which missed the large data halls</dd>
+          <dt>GIS</dt><dd>ArcPy in VS Code for study boxes, polygonizing change masks, area and accuracy; TabulateArea on NLCD for what land was replaced</dd>
+          <dt>Finding</dt><dd>Each campus converted about 270 to 330 acres of open land. The model found both campuses, but in farmland it also flagged crop fields that changed with the season, nearly tripling the change area, so a land cover filter, same season imagery and a human check are still needed</dd>
+          <dt>New York</dt><dd>A campus of similar size at Project Double Reed would mostly take farmland: 165 ac cropland (56%), 64 ac pasture (22%), 30 ac forest and about 24 ac of NWI mapped wetland</dd>
+        </dl>
+        <ul class="tags"><li>GeoAI</li><li>Segment Anything</li><li>Change detection</li><li>NAIP</li><li>Planetary Computer</li><li>NVIDIA DGX</li><li>ArcPy</li><li>NLCD</li><li>Accuracy assessment</li><li>VS Code</li></ul>
+      </article>
+      <article>
+        <span class="label">GeoAI for Environmental Change · UAlbany · Fall 2026</span>
+        <h3>Deep learning toolkit</h3>
+        <p>PyTorch on an NVIDIA DGX: neural networks from scratch, CNNs, Faster R-CNN and YOLOv8 detection, and sequence models for weather forecasting.</p>
+        <div class="tbl">
+          <table>
+            <caption class="label" style="text-align:left;padding-bottom:6px">Next step temperature forecast, Jena climate data (test set)</caption>
+            <thead><tr><th>Model</th><th>MAE (°C)</th><th>RMSE (°C)</th><th>R²</th></tr></thead>
+            <tbody>
+              <tr class="best"><td>Transformer</td><td>0.46</td><td>0.68</td><td>0.994</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">Also: custom CNN at 98.9% test accuracy on MNIST (baseline 95.7%).</p>
+        <ul class="tags"><li>PyTorch</li><li>CNN</li><li>LSTM</li><li>YOLOv8</li></ul>
+      </article>
+      <article>
+        <span class="label">Course exercise · Esri Imagery MOOC · Oct 2026</span>
+        <h3>Oil spill detection with Sentinel-1 SAR</h3>
+        <p>A guided exercise from Esri's Imagery MOOC that I completed in ArcGIS Pro: detecting the oil slick from the MC20A platform, toppled by Hurricane Ivan in 2004, off the Mississippi River delta. Oil damps the small waves on the sea surface, so it returns less radar energy and shows up dark.</p>
+        <figure class="plates" style="grid-template-columns:1fr;margin:0"><button type="button" data-full="img/sar-quicklook.jpg"><img src="img/sar-quicklook.jpg" alt="Sentinel-1 quick look of the Mississippi River delta and Gulf of Mexico, 13 March 2019" loading="lazy"></button><figcaption>Sentinel-1A scene, 13 March 2019, shown north up. Contains modified Copernicus Sentinel data (2019).</figcaption></figure>
+        <dl class="sar">
+          <dt>Image</dt><dd>Sentinel-1A IW GRD-HR, dual polarization (VV + VH), C-band 5.405 GHz (5.5 cm)</dd>
+          <dt>Prep</dt><dd>Precise orbit, thermal noise removal, calibration, terrain flattening with the Copernicus DEM, despeckling</dd>
+          <dt>Analysis</dt><dd>VV band, 2-standard deviation stretch; Detect Dark Ocean Areas (10,000 m² minimum, land masked); raster to polygon; separated the spill from natural dark water</dd>
+          <dt>Result</dt><dd>About 350 slick polygons trailing west of the platform</dd>
+        </dl>
+        <ul class="tags"><li>SAR</li><li>Image Analyst</li><li>Radiometric terrain correction</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">Remote Sensing II · UAlbany · Spring 2026</span>
+        <h3>LiDAR forest structure in the Albany Pine Bush</h3>
+        <p>The Pine Bush is one of about twenty inland pine barrens in the world and home to the endangered Karner blue butterfly. Its managers need to know where closed, tall forest is crowding out the open pitch pine and scrub oak habitat. I derived forest metrics from airborne LiDAR to show them.</p>
+        <div class="plates" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/lidar-points.jpg"><img src="img/lidar-points.jpg" alt="3D view of raw LiDAR point cloud colored by elevation" loading="lazy"></button><figcaption>Raw point cloud.</figcaption></figure>
+          <figure><button type="button" data-full="img/lidar-bare-earth.jpg"><img src="img/lidar-bare-earth.jpg" alt="3D bare earth surface model showing dune ridges" loading="lazy"></button><figcaption>Bare earth model: the sand dune ridges show.</figcaption></figure>
+          <figure><button type="button" data-full="img/lidar-chm.jpg"><img src="img/lidar-chm.jpg" alt="Canopy height model map in feet" loading="lazy"></button><figcaption>Canopy height model.</figcaption></figure>
+          <figure><button type="button" data-full="img/lidar-structure.jpg"><img src="img/lidar-structure.jpg" alt="Forest structure map of single story and multi story closed forest" loading="lazy"></button><figcaption>Closed forest, with and without understory.</figcaption></figure>
+        </div>
+        <dl class="sar">
+          <dt>Data</dt><dd>NYSDEC airborne LiDAR (Optech ALTM 2050, spring 2008)</dd>
+          <dt>Method</dt><dd>USDA Forest Service FUSION: ground filtering and bare earth model, canopy surface from first returns, canopy height, canopy closure (returns above 15 m) and understory density (2–15 m); then raster reclassification in ArcGIS</dd>
+          <dt>Output</dt><dd>A management map flagging tall closed canopy (over 70 ft, over 50% closure) with and without understory, the two structures least like pine barrens and the first candidates for restoration, pending ground truthing</dd>
+        </dl>
+        <ul class="tags"><li>LiDAR</li><li>FUSION</li><li>Canopy height model</li><li>ArcGIS</li><li>Habitat management</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">Remote Sensing II · UAlbany · Spring 2026</span>
+        <h3>Working with raw LiDAR in FUSION/LDV</h3>
+        <p>Two projects on handling point clouds before any modeling. In the USDA Forest Service LiDAR Data Viewer I read a conifer stand with clearcuts by height and by return number. With nine raw LAS tiles from Lubrecht Forest, Montana, I then built a project from scratch: inspected headers, exported a tile to CSV and made a georeferenced intensity image as the reference layer.</p>
+        <div class="plates" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/lidar-ldv-height.jpg"><img src="img/lidar-ldv-height.jpg" alt="LiDAR point cloud colored by height, blue ground in clearcuts and yellow green tree crowns" loading="lazy"></button><figcaption>Colored by height: ground (blue) and canopy form two peaks in the histogram.</figcaption></figure>
+          <figure><button type="button" data-full="img/lidar-ldv-returns.jpg"><img src="img/lidar-ldv-returns.jpg" alt="LiDAR returns colored by return number over an aerial image plate" loading="lazy"></button><figcaption>Returns over an image plate: first returns (red) cap each crown.</figcaption></figure>
+          <figure><button type="button" data-full="img/lidar-intensity.jpg"><img src="img/lidar-intensity.jpg" alt="LiDAR intensity images of Lubrecht Forest before and after clamping the intensity range" loading="lazy"></button><figcaption>Intensity image from nine LAS tiles, before and after clamping at 200.</figcaption></figure>
+        </div>
+        <dl class="sar">
+          <dt>Height</dt><dd>A bimodal elevation histogram separates bare ground in the clearcuts from the conifer canopy</dd>
+          <dt>Returns</dt><dd>First returns dominate; multiple returns cluster in forest, 4th and 5th returns are rare and only in dense crowns; gaps mark no data areas</dd>
+          <dt>Crowns</dt><dd>Aligned returns to tree crowns on the image plate and explained how a deciduous tree without leaves would return more pulses from branches and ground</dd>
+          <dt>Conversion</dt><dd>Exported a LAS tile to CSV (X, Y, elevation, intensity, pulse number, return number, nadir angle): 516,828 points in one tile</dd>
+          <dt>Imagery</dt><dd>Gridded all nine tiles at 2 m into a .bmp with a world file for georeferencing; most intensities sat above 200, so clamping the 0–255 range sharpened roads, vegetation and water edges</dd>
+        </dl>
+        <ul class="tags"><li>LiDAR</li><li>FUSION/LDV</li><li>Return analysis</li><li>LAS to CSV</li><li>Intensity imagery</li><li>Point clouds</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">Advanced GIS final project · UAlbany · Dec 2025 · with Marvin Ndou &amp; Tanaka Kazonda</span>
+        <h3>Albany crime and park access in ArcGIS Pro</h3>
+        <p>The same research question as the Python case study, answered as a separate project entirely in ArcGIS Pro for the Advanced GIS course: does access to parks explain where crime happened in Albany from February to April 2020, or do neighborhood conditions? We joined incidents to the city's 28 census tracts, added CDC Social Vulnerability Index measures, and moved from global to local regression.</p>
+        <div class="plates" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/agf-buffers.jpg"><img src="img/agf-buffers.jpg" alt="Map of multiple ring buffers around Albany parks" loading="lazy"></button><figcaption>Multiple ring buffers around every park.</figcaption></figure>
+          <figure><button type="button" data-full="img/agf-lisa.jpg"><img src="img/agf-lisa.jpg" alt="Local Moran's I map of crime incidents in Albany" loading="lazy"></button><figcaption>Local Moran's I of incidents.</figcaption></figure>
+          <figure><button type="button" data-full="img/agf-gwr.jpg"><img src="img/agf-gwr.jpg" alt="GWR map of local coefficients across Albany census tracts" loading="lazy"></button><figcaption>GWR: local coefficients by tract.</figcaption></figure>
+        </div>
+        <dl class="sar">
+          <dt>Data</dt><dd>Albany Police incidents (Feb to Apr 2020), 2020 census tracts, CDC SVI 2020, Albany parks and preserves</dd>
+          <dt>Method</dt><dd>Multiple ring park buffers, kernel density, Global and Local Moran's I, weekday and weekend patterns, distance to nearest park, OLS, then GWR</dd>
+          <dt>Finding</dt><dd>OLS explained about a quarter of the variation in crime rate (adjusted R² 0.26). Poverty (CDC SVI, share below 150% of the poverty line) was the only significant predictor; distance to the nearest park and the weekend share of incidents were not</dd>
+        </dl>
+        <ul class="tags"><li>ArcGIS Pro</li><li>Spatial joins</li><li>Kernel density</li><li>LISA</li><li>OLS</li><li>GWR</li><li>CDC SVI</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">Advanced GIS · UAlbany · Fall 2025</span>
+        <h3>COVID-19 in New York City: spatial autocorrelation and GWR</h3>
+        <p>Two Advanced GIS projects on COVID-19 infection and death rates across New York City's 2,060 census tracts: first testing whether the rates cluster, then modeling what drives them and how those drivers vary across the city.</p>
+        <div class="plates" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/ag-lisa.jpg"><img src="img/ag-lisa.jpg" alt="GeoDa LISA cluster map of COVID-19 infection rates across New York City census tracts" loading="lazy"></button><figcaption>LISA clusters of infection rate in GeoDa: 71 hot spot tracts and 250 cold spot tracts.</figcaption></figure>
+          <figure><button type="button" data-full="img/ag-gwr-infection.jpg"><img src="img/ag-gwr-infection.jpg" alt="GWR map of MTA stop density and COVID-19 infection rates in New York City" loading="lazy"></button><figcaption>GWR: transit stop density, the strongest infection predictor.</figcaption></figure>
+          <figure><button type="button" data-full="img/ag-gwr-death.jpg"><img src="img/ag-gwr-death.jpg" alt="GWR map of where mobility restriction significantly influenced COVID-19 death rates in New York City" loading="lazy"></button><figcaption>GWR: where mobility restriction significantly influenced death rates.</figcaption></figure>
+        </div>
+        <dl class="sar">
+          <dt>Data</dt><dd>COVID-19 infection and death rates by census tract, with transit stop density, mobility restriction, demographics and CDC Social Vulnerability Index themes</dd>
+          <dt>Autocorrelation</dt><dd>Global Moran's I of 0.107 (infection) and 0.140 (death) in GeoDa; LISA maps compared in ArcGIS Pro under inverse distance, inverse distance squared and contiguity weights, showing how the neighbor definition changes the clusters</dd>
+          <dt>Regression</dt><dd>GWR raised R² from 0.463 to 0.836 for infection rate (AICc 4,591 → 3,377) and from 0.334 to 0.785 for death rate. Transit stop density was the strongest driver of both; mobility restriction lowered both</dd>
+        </dl>
+        <ul class="tags"><li>ArcGIS Pro</li><li>GeoDa</li><li>Moran's I</li><li>LISA</li><li>Spatial weights</li><li>GWR</li><li>CDC SVI</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">UAlbany · Spring 2025</span>
+        <h3>St. Louis homicides, 1980s–90s: what drives the rate?</h3>
+        <p>Multiple linear regression of 1988–93 homicide rates for the 78 counties surrounding St. Louis, Missouri (NCOVR data via GeoDa), adding predictors in sequence to measure what each one explains, then validating the model against observed counties. Resource deprivation was the strongest driver: adding it more than doubled the variance explained.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Model</th><th>Predictors</th><th>R²</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Police expenditure per capita</td><td>0.127</td></tr>
+              <tr><td>2</td><td>+ Population</td><td>0.229</td></tr>
+              <tr class="best"><td>3</td><td>+ Resource deprivation (B = 4.72, p&nbsp;&lt;&nbsp;0.001)</td><td>0.504</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="tags"><li>SPSS</li><li>Excel</li><li>Multiple linear regression</li><li>Model validation</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">Primechart Environmental Consultancy · 2020–2025</span>
+        <h3>Environmental impact assessments and siting of works</h3>
+        <p>Coauthored 26+ Environmental and Social Impact Assessments for mines, quarries and infrastructure across Zimbabwe, starting as the firm's first in house GIS user during my B.Sc. attachment. Each needed a siting of works plan placing shafts, mills, tanks, compounds and drill targets against rivers, roads and claim boundaries.</p>
+        <div class="plates" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/siting-coal.jpg"><img src="img/siting-coal.jpg" alt="Siting of works plan for a coal exploration project with locality, claims and site maps; client names and coordinates redacted" loading="lazy"></button><figcaption>Coal exploration siting plan, Mashonaland West (2024): drill targets, camp layout, locality and claims maps.</figcaption></figure>
+          <figure><button type="button" data-full="img/siting-gold.jpg"><img src="img/siting-gold.jpg" alt="Siting of works plan for a gold mining and processing project; client names and coordinates redacted" loading="lazy"></button><figcaption>Gold mining and processing siting plan, Mashonaland East (2024): mill, cyanidation tanks, slimes dump, boreholes.</figcaption></figure>
+          <figure><button type="button" data-full="img/esia-maniche.jpg"><img src="img/esia-maniche.jpg" alt="Locality map of a mining project site in Mudzi district" loading="lazy"></button><figcaption>ESIA locality map, Mudzi district.</figcaption></figure>
+          <div style="display:grid;gap:10px;align-content:start">
+            <dl class="sar">
+              <dt>Cartography</dt><dd>Siting plans at 1:2,500 with 1:50,000 locality and 1:25,000 claims insets, in UTM (Arc 1950)</dd>
+              <dt>Data</dt><dd>Built an SQL geodatabase of past ESIA projects the team used for quarterly audits</dd>
+              <dt>Fieldwork</dt><dd>GPS surveys, baseline data and stakeholder consultations with ZINWA, Forestry Commission and Rural District Councils</dd>
+            </dl>
+            <p class="muted" style="font-size:.82rem">Client names, claim numbers and coordinates are redacted.</p>
+          </div>
+        </div>
+        <ul class="tags"><li>QGIS</li><li>ESIA</li><li>Site planning</li><li>SQL</li><li>Stakeholder consultation</li></ul>
+      </article>
+      <article class="span">
+        <span class="label">B.Sc. industrial attachment · Primechart · 2020–21</span>
+        <h3>Mineral prospectivity mapping</h3>
+        <p>Two exploration projects that predicted where gold is likely, separate from the impact assessment work.</p>
+        <div class="plates" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <figure><button type="button" data-full="img/esia-umfurudzi.jpg"><img src="img/esia-umfurudzi.jpg" alt="ASTER based gold prediction map of Umfurudzi National Park" loading="lazy"></button><figcaption>Kaolinite gold prediction index from ASTER shortwave infrared bands, Umfurudzi National Park, overlaid on merged 1:50,000 topographic sheets and digitized mining blocks.</figcaption></figure>
+          <figure><button type="button" data-full="img/esia-mrs23.jpg"><img src="img/esia-mrs23.jpg" alt="IDW interpolation map of gold recovery rates across Zimbabwe" loading="lazy"></button><figcaption>IDW surface of average gold recovery rates (g/t) across Zimbabwe's greenstone belts, masked to districts.</figcaption></figure>
+        </div>
+        <ul class="tags"><li>ASTER</li><li>Band ratios</li><li>IDW</li><li>QGIS</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Experience</span>
+      <h2 id="exp-h">Where I've done this</h2>
+    </div>
+    <ol class="timeline">
+      <li><span class="when">Dec 2025 – now</span><div><h3>GIS &amp; Emergency Management Intern</h3><span class="org">SUNY System Administration, Office of Emergency Management · Albany, NY</span><p>Hazus hurricane and flood modeling, nuclear Emergency Planning Zone maps, dashboards and field data tools for 64 campuses.</p></div></li>
+      <li><span class="when">May 2024 – Jan 2025</span><div><h3>Part-time GIS Analyst</h3><span class="org">Gmatical Mining &amp; Environmental Consultancy · Gweru, Zimbabwe</span><p>Mapping for mine safety audits, site work plans and community dispute mediation.</p></div></li>
+      <li><span class="when">Jan 2020 – Jan 2025</span><div><h3>Geospatial Specialist &amp; Environmental Consultant</h3><span class="org">Primechart Environmental Consultancy · Harare, Zimbabwe</span><p>Environmental and social impact assessments with hazard and impact maps; GPS field data; 20+ environmental management plans and risk toolkits.</p></div></li>
+      <li><span class="when">Apr 2021 – Dec 2023</span><div><h3>Assistant Geospatial Analyst</h3><span class="org">Precise Environmental &amp; Geospatial · Harare, Zimbabwe</span><p>Site surveys, groundwater mapping, mineral exploration support and field coordination.</p></div></li>
+    </ol>
+    <div class="edu">
+      <div><span class="label">2027 (expected)</span><b>M.Sc. GIS &amp; Cartography</b><span>University at Albany, SUNY</span></div>
+      <div><span class="label">2024</span><b>Certificate in Mining Geology</b><span>Zimbabwe School of Mines</span></div>
+      <div><span class="label">2022</span><b>B.Sc. (Hons) GIS &amp; Earth Observation</b><span>University of Zimbabwe · Upper Second</span></div>
+    </div>
+    <div class="cert-head">
+      <span class="label">Professional training</span>
+      <h3>Certificates earned</h3>
+      <p>Esri Training MOOCs and a NOAA course completed with certificates, plus Esri seminars and courses in progress, newest first. Click a certificate to view it.</p>
+    </div>
+    <div class="training" aria-label="Certificates and training">
+      <article>
+        <span class="label">Esri Training · ArcGIS Pro 3.7</span>
+        <span class="badge plain">In progress</span>
+        <h3>Current Esri courses</h3>
+        <p>Dividing Parcels in a Parcel Fabric Using ArcGIS Pro; Introduction to 3D Data; Optimizing Geoprocessing Tasks Using Python and ModelBuilder.</p>
+        <ul class="tags"><li>Parcel fabric</li><li>3D data</li><li>ModelBuilder</li><li>Python</li></ul>
+      </article>
+      <article>
+        <span class="label">Esri MOOC · 6 weeks · Nov 2026</span>
+        <div class="row">
+          <div style="display:grid;gap:8px">
+            <span class="badge">Certificate earned · Nov 11, 2026</span>
+            <h3>Spatial Data Science: The New Frontier in Analytics</h3>
+          </div>
+          <button type="button" class="cert" data-full="img/cert-sds.jpg"><img src="img/cert-sds.jpg" alt="Esri certificate: Tanaka Zacharia completed the MOOC Spatial Data Science: The New Frontier in Analytics, 6 weeks, November 11, 2026" loading="lazy"><span>View certificate</span></button>
+        </div>
+        <p>Course covering the spatial data science workflow in ArcGIS Pro: data engineering and enrichment, machine learning prediction, suitability modeling, pattern and space time analysis, and deep learning. Completed the guided exercises for each section.</p>
+        <ul class="tags"><li>Data engineering</li><li>Forest based &amp; Boosted regression</li><li>Suitability modeling</li><li>Hot Spot (Gi*)</li><li>Cluster &amp; Outlier</li><li>Space time cube</li><li>Emerging Hot Spot</li><li>Deep learning object detection</li><li>ArcGIS StoryMaps</li></ul>
+      </article>
+      <article>
+        <span class="label">Esri MOOC · 6 weeks · Nov 2026</span>
+        <div class="row">
+          <div style="display:grid;gap:8px">
+            <span class="badge">Certificate earned · Nov 4, 2026</span>
+            <h3>Make an Impact with Enterprise GIS</h3>
+          </div>
+          <button type="button" class="cert" data-full="img/cert-enterprise.jpg"><img src="img/cert-enterprise.jpg" alt="Esri certificate: Tanaka Zacharia completed the MOOC Make an Impact with Enterprise GIS, 6 weeks, November 4, 2026" loading="lazy"><span>View certificate</span></button>
+        </div>
+        <p>Course on planning and growing an organization's GIS program using Esri's Path to Geospatial Excellence: strategy, governance, architecture, change management and workforce capacity.</p>
+        <ul class="tags"><li>Geospatial strategy</li><li>Program maturity</li><li>Technology governance</li><li>ArcGIS Well-Architected Framework</li><li>Change management</li><li>Workforce planning</li></ul>
+      </article>
+      <article>
+        <span class="label">Esri MOOC · 6 weeks · Oct 2026</span>
+        <div class="row">
+          <div style="display:grid;gap:8px">
+            <span class="badge">Certificate earned · Oct 7, 2026</span>
+            <h3>The ArcGIS Imagery MOOC: Foundations and Frontiers</h3>
+          </div>
+          <button type="button" class="cert" data-full="img/cert-imagery.jpg"><img src="img/cert-imagery.jpg" alt="Esri certificate: Tanaka Zacharia completed The ArcGIS Imagery MOOC: Foundations and Frontiers, 6 weeks, October 7, 2026" loading="lazy"><span>View certificate</span></button>
+        </div>
+        <p>Course on working with optical, multispectral and radar imagery in ArcGIS: image processing, classification, change detection and SAR analysis.</p>
+        <ul class="tags"><li>Image classification</li><li>Change detection</li><li>Sentinel-1 SAR</li><li>Radiometric terrain correction</li><li>Image Analyst</li></ul>
+      </article>
+      <article>
+        <span class="label">Esri training seminars · Sep 2026</span>
+        <span class="badge plain">Completed · score 100</span>
+        <h3>Python 101 for ArcGIS · Python in ArcGIS: Take the Next Step</h3>
+        <p>Two Esri seminars on automating ArcGIS Pro workflows with Python and ArcPy.</p>
+        <ul class="tags"><li>ArcPy</li><li>Geoprocessing scripts</li><li>Python environments (conda)</li></ul>
+      </article>
+      <article>
+        <span class="label">NOAA e-learning course · Apr 2026</span>
+        <div class="row">
+          <div style="display:grid;gap:8px">
+            <span class="badge">Certificate earned · Apr 10, 2026</span>
+            <h3>Introduction to Lidar</h3>
+          </div>
+          <button type="button" class="cert" data-full="img/cert-noaa-lidar.jpg"><img src="img/cert-noaa-lidar.jpg" alt="NOAA certificate of completion: Tanaka Leslie Zacharia completed Introduction to Lidar, offered by the NOAA Office for Coastal Management, April 10, 2026" loading="lazy"><span>View certificate</span></button>
+        </div>
+        <p>Course from the NOAA Office for Coastal Management on how lidar works, the data it produces and how it is used for elevation and coastal mapping.</p>
+        <ul class="tags"><li>Lidar</li><li>Elevation data</li><li>NOAA</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Tanaka L. Zacharia · Albany, NY · Updated Nov 2026</span>
+    <span class="mono">tanakazachariah@gmail.com · tzacharia@albany.edu · <a href="https://www.linkedin.com/in/tanaka-zacharia-780b23162" target="_blank" rel="noopener">LinkedIn</a></span>
+  </div>
+</footer>
+
+<dialog id="lightbox" aria-label="Enlarged map">
+  <button class="btn close" type="button" id="lbClose">Close</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+(function(){
+  // hero: graticule + marching-squares isolines over smooth noise, colours from theme tokens
+  var c=document.getElementById('contours'); if(!c||!c.getContext) return;
+  var ctx=c.getContext('2d');
+  function noise(x,y){return Math.sin(x*1.3+Math.cos(y*.7))*.5+Math.sin(y*1.1+x*.4)*.35+Math.cos((x+y)*.6)*.25+Math.sin(x*2.3-y*1.7)*.12}
+  function draw(){
+    var r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    c.width=r.width*dpr;c.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,r.width,r.height);
+    var cs=getComputedStyle(document.documentElement),col=cs.getPropertyValue('--contour').trim(),mut=cs.getPropertyValue('--muted').trim();
+    // graticule with edge tick labels
+    ctx.strokeStyle=col;ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.setLineDash([2,6]);ctx.beginPath();
+    var step=144;
+    for(var gx=step;gx<r.width;gx+=step){ctx.moveTo(gx+.5,0);ctx.lineTo(gx+.5,r.height)}
+    for(var gy=step;gy<r.height;gy+=step){ctx.moveTo(0,gy+.5);ctx.lineTo(r.width,gy+.5)}
+    ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.fillStyle=mut;ctx.globalAlpha=.6;ctx.font='10px "IBM Plex Mono", monospace';
+    if(r.width>=900){
+    for(gx=step,k=0;gx<r.width-40;gx+=step,k++){ctx.fillText((73.90-k*0.05).toFixed(2)+'°W',gx+4,r.height-8)}
+    for(gy=step,k=0;gy<r.height-20;gy+=step,k++){ctx.fillText((42.75-k*0.03).toFixed(2)+'°N',6,gy-4)}
+    }
+    ctx.globalAlpha=1;
+    // contours
+    ctx.strokeStyle=col;ctx.lineWidth=1;
+    var s2=14,nx=Math.ceil(r.width/s2)+1,ny=Math.ceil(r.height/s2)+1,g=[];
+    for(var j=0;j<ny;j++){g[j]=[];for(var i=0;i<nx;i++)g[j][i]=noise(i*s2/170+1.7,j*s2/170+.4)}
+    for(var lv=-1,n=0;lv<=1.2;lv+=.14,n++){
+      ctx.lineWidth=(n%5===0)?1.6:0.8;
+      ctx.beginPath();
+      for(var j=0;j<ny-1;j++)for(var i=0;i<nx-1;i++){
+        var a=g[j][i],b=g[j][i+1],cc=g[j+1][i+1],d=g[j+1][i],x=i*s2,y=j*s2,p=[];
+        function e(v1,v2,x1,y1,x2,y2){if((v1<lv)!==(v2<lv)){var t=(lv-v1)/(v2-v1);p.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}}
+        e(a,b,x,y,x+s2,y);e(b,cc,x+s2,y,x+s2,y+s2);e(d,cc,x,y+s2,x+s2,y+s2);e(a,d,x,y,x,y+s2);
+        if(p.length>=2){ctx.moveTo(p[0][0],p[0][1]);ctx.lineTo(p[1][0],p[1][1]);if(p.length===4){ctx.moveTo(p[2][0],p[2][1]);ctx.lineTo(p[3][0],p[3][1])}}
+      }
+      ctx.stroke();
+    }
+  }
+  draw(); var t; window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150)});
+  if(window.matchMedia){['(prefers-color-scheme: dark)','(prefers-color-scheme: light)'].forEach(function(q){var m=window.matchMedia(q);if(m.addEventListener)m.addEventListener('change',draw)})}
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  // live coordinate readout, mapped onto an Albany-area extent
+  var xy=document.getElementById('xy');
+  if(xy){window.addEventListener('pointermove',function(ev){
+    var lon=-73.90+ev.clientX/window.innerWidth*0.30, lat=42.75-ev.clientY/window.innerHeight*0.20;
+    xy.textContent=lat.toFixed(4)+'°N '+Math.abs(lon).toFixed(4)+'°W';
+  },{passive:true})}
+})();
+(function(){
+  var b=document.getElementById('copyEmail'),em=document.getElementById('email');
+  b.addEventListener('click',function(){
+    var txt=em.textContent;
+    function sel(){var r=document.createRange();r.selectNodeContents(em);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected — press Ctrl+C'}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){b.textContent='Email copied'},sel)}else sel();
+  });
+})();
+(function(){
+  var d=document.getElementById('lightbox'),im=document.getElementById('lbImg'),cap=document.getElementById('lbCap');
+  document.querySelectorAll('.plates button, button.cert').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var img=btn.querySelector('img'),fc=btn.parentNode.querySelector('figcaption');
+      im.src=btn.dataset.full;im.alt=img.alt;cap.textContent=fc?fc.textContent:(btn.classList.contains('cert')?img.alt:'');
+      if(d.showModal)d.showModal();
+    });
+  });
+  document.getElementById('lbClose').addEventListener('click',function(){d.close()});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+})();
+</script>
+</body></html>
